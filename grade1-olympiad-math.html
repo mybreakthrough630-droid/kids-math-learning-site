@@ -725,7 +725,11 @@
             </button>
             <button class="tool-btn primary" id="nextBtn" type="button">
               <span class="tool-icon" aria-hidden="true">→</span>
-              隨機下一題
+              同題型下一題
+            </button>
+            <button class="tool-btn" id="nextTopicBtn" type="button">
+              <span class="tool-icon" aria-hidden="true">↪</span>
+              下一個題型
             </button>
           </div>
         </section>
@@ -2281,12 +2285,12 @@
 
     function nextQuestion() {
       playTone("tap");
-      const previousTopic = topicIndex;
-      if (TOPICS.length > 1) {
-        do {
-          topicIndex = rand(0, TOPICS.length - 1);
-        } while (topicIndex === previousTopic);
-      }
+      renderQuestion();
+    }
+
+    function nextTopic() {
+      playTone("tap");
+      topicIndex = (topicIndex + 1) % TOPICS.length;
       renderQuestion();
     }
 
@@ -2333,6 +2337,7 @@
     });
 
     document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+    document.getElementById("nextTopicBtn").addEventListener("click", nextTopic);
     document.getElementById("readBtn").addEventListener("click", speakQuestion);
     document.getElementById("soundBtn").addEventListener("click", event => {
       soundOn = !soundOn;

@@ -354,7 +354,7 @@
     .answer-area {
       position: relative;
       display: grid;
-      grid-template-columns: minmax(130px, 240px) auto auto;
+      grid-template-columns: minmax(130px, 220px) auto auto auto;
       gap: 10px;
       justify-content: center;
       width: 100%;
@@ -389,6 +389,11 @@
 
     .secondary-btn {
       background: #ffffff;
+    }
+
+    .answer-area .secondary-btn {
+      padding-inline: 12px;
+      font-size: clamp(18px, 2.2vw, 24px);
     }
 
     .feedback {
@@ -605,7 +610,8 @@
             <label class="visually-hidden" for="answerInput">答案</label>
             <input id="answerInput" type="number" inputmode="numeric" autocomplete="off" min="0" aria-label="輸入答案">
             <button class="primary-btn" id="checkBtn" type="button" aria-label="輸入答案">輸入</button>
-            <button class="secondary-btn" id="nextBtn" type="button">下一題</button>
+            <button class="secondary-btn" id="nextBtn" type="button">同題型下一題</button>
+            <button class="secondary-btn" id="nextTypeBtn" type="button">下一個題型</button>
           </div>
         </div>
 
@@ -727,6 +733,8 @@
       mixed: "混合挑戰",
       thinking: "思考題型"
     };
+
+    const levelOrder = ["ones", "twos", "multiply", "divide", "mixed", "thinking"];
 
     const addStories = [
       (a, b) => `小明有 ${a} 粒糖，媽媽又畀佢 ${b} 粒。依家小明共有幾多粒糖？`,
@@ -1193,6 +1201,15 @@
       setQuestion();
     }
 
+    function nextQuestionType() {
+      const availableLevels = state.mode === "equation"
+        ? levelOrder.filter((level) => level !== "thinking")
+        : levelOrder;
+      const currentIndex = availableLevels.indexOf(state.level);
+      const nextIndex = (currentIndex + 1) % availableLevels.length;
+      setLevel(availableLevels[nextIndex]);
+    }
+
     $$(".tab-btn").forEach((button) => {
       button.addEventListener("click", () => setMode(button.dataset.mode));
     });
@@ -1203,6 +1220,7 @@
 
     $("#checkBtn").addEventListener("click", checkAnswer);
     $("#nextBtn").addEventListener("click", setQuestion);
+    $("#nextTypeBtn").addEventListener("click", nextQuestionType);
     $("#readBtn").addEventListener("click", readQuestion);
     $("#resetBtn").addEventListener("click", resetScore);
     $("#soundToggle").addEventListener("click", () => {
@@ -1236,6 +1254,7 @@
       generateStory,
       generateThinkingStory,
       toSpokenMath,
+      nextQuestionType,
       randomInt
     };
 
