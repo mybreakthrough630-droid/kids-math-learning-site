@@ -414,6 +414,42 @@
       border-left: 0;
     }
 
+    .geometry-svg {
+      display: block;
+      width: min(100%, 390px);
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 4px 0 rgba(32, 48, 66, 0.08));
+    }
+
+    .geometry-svg .geometry-line {
+      fill: none;
+      stroke: #36566f;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .geometry-svg .triangle-fill-a {
+      fill: #ffe28b;
+      stroke: #36566f;
+      stroke-width: 3;
+      stroke-linejoin: round;
+    }
+
+    .geometry-svg .triangle-fill-b {
+      fill: #bce9ff;
+      stroke: #36566f;
+      stroke-width: 3;
+      stroke-linejoin: round;
+    }
+
+    .geometry-svg .circle-fill {
+      fill: rgba(255, 178, 103, 0.35);
+      stroke: #d86b36;
+      stroke-width: 3;
+    }
+
     .clock-face {
       display: block;
       width: clamp(190px, 38vw, 280px);
@@ -1779,7 +1815,32 @@
       ],
       [
         () => {
+          const mode = choice(["corners", "count"]);
+          if (mode === "count") {
+            const shapes = [
+              { name: "三角形", token: "triangle" },
+              { name: "圓形", token: "circle" },
+              { name: "正方形", token: "square" }
+            ];
+            const target = choice(shapes);
+            const targetCount = rand(2, 4);
+            const others = shapes.filter(shape => shape.token !== target.token);
+            const visualItems = shuffle([
+              ...Array(targetCount).fill(target.token),
+              ...Array(rand(1, 2)).fill(others[0].token),
+              ...Array(rand(1, 2)).fill(others[1].token)
+            ]);
+            return item({
+              question: `圖中有幾多個${target.name}？`,
+              visualItems,
+              options: numberOptions(targetCount),
+              answer: targetCount,
+              hint: `只圈住${target.name}，再逐個數。`,
+              explain: `把${target.name}逐個圈起來，一共有 ${targetCount} 個。`
+            });
+          }
           const shape = choice([
+            { name: "圓形", corners: 0, token: "circle" },
             { name: "三角形", corners: 3, token: "triangle" },
             { name: "正方形", corners: 4, token: "square" },
             { name: "長方形", corners: 4, token: "rectangle" }
@@ -1789,11 +1850,30 @@
             visualItems: [shape.token],
             options: numberOptions(shape.corners),
             answer: shape.corners,
-            hint: `沿住${shape.name}邊邊數角。`,
-            explain: `${shape.name}有 ${shape.corners} 個角。`
+            hint: shape.corners === 0 ? "圓形的邊是彎曲的，沒有尖角。" : `沿住${shape.name}邊邊數角。`,
+            explain: `${shape.name}${shape.corners === 0 ? "沒有角" : `有 ${shape.corners} 個角`}。`
           });
         },
         () => {
+          const mode = choice(["triangles", "mixed-corners"]);
+          if (mode === "mixed-corners") {
+            const triangles = rand(1, 3);
+            const squares = rand(1, 3);
+            const circles = rand(1, 2);
+            const answer = triangles * 3 + squares * 4;
+            return item({
+              question: "圖中所有圖形一共有幾多個角？提示：圓形沒有角。",
+              visualItems: shuffle([
+                ...Array(triangles).fill("triangle"),
+                ...Array(squares).fill("square"),
+                ...Array(circles).fill("circle")
+              ]),
+              options: numberOptions(answer, [triangles + squares, answer - 3, answer + 4]),
+              answer,
+              hint: "三角形每個 3 角，正方形每個 4 角，圓形 0 角。",
+              explain: `${triangles} 個三角形有 ${triangles * 3} 角，${squares} 個正方形有 ${squares * 4} 角，圓形沒有角；合共 ${answer} 角。`
+            });
+          }
           const count = rand(2, 5);
           const sides = 3;
           const answer = count * sides;
@@ -1807,6 +1887,39 @@
           });
         },
         () => {
+          const mode = choice(["square-grid", "triangle-grid", "diagonals", "circles"]);
+          if (mode === "triangle-grid") {
+            return item({
+              question: "大三角形分成 4 個小三角形。圖中一共有幾多個三角形？",
+              visualItems: ["triangle-grid:2"],
+              options: numberOptions(5, [4, 6, 8]),
+              answer: 5,
+              hint: "先數 4 個小三角形，再數最外面 1 個大三角形。",
+              explain: "4 個小三角形 + 1 個大三角形 = 5 個三角形。"
+            });
+          }
+          if (mode === "diagonals") {
+            return item({
+              question: "正方形畫上兩條對角線，圖中一共有幾多個三角形？",
+              visualItems: ["square-diagonals"],
+              options: numberOptions(8, [4, 6, 10]),
+              answer: 8,
+              hint: "先數中心周圍 4 個小三角形，再找由兩個小三角形合成的大三角形。",
+              explain: "中心周圍有 4 個小三角形，另外有 4 個大三角形，合共 8 個。"
+            });
+          }
+          if (mode === "circles") {
+            const count = rand(2, 3);
+            const answer = (count - 1) * 2;
+            return item({
+              question: `${count} 個圓形相鄰重疊，每相鄰兩個圓有 2 個交點。圖中共有幾多個交點？`,
+              visualItems: [`overlap-circles:${count}`],
+              options: numberOptions(answer, [count, answer + 2, count * 2]),
+              answer,
+              hint: "由左至右逐對圓形數交點，每一對有 2 個。",
+              explain: `${count} 個圓有 ${count - 1} 對相鄰圓；${count - 1} x 2 = ${answer} 個交點。`
+            });
+          }
           const size = rand(2, 3);
           const answer = size === 2 ? 5 : 14;
           return item({
@@ -2223,6 +2336,31 @@
       ],
       [
         () => {
+          const mode = choice(["squares", "triangles", "circles"]);
+          if (mode === "triangles") {
+            const triangles = rand(3, 6);
+            const answer = triangles * 2 + 1;
+            return item({
+              question: `${triangles} 個三角形排成一條鏈，相鄰兩個共用一條邊。一共要幾多根小棒？`,
+              visualItems: [`triangle-chain:${triangles}`],
+              options: numberOptions(answer, [triangles * 3, answer - 2, answer + 2]),
+              answer,
+              hint: "第一個三角形用 3 根；之後每加一個三角形，只需再加 2 根。",
+              explain: `3 + ${triangles - 1} x 2 = ${answer}，所以要 ${answer} 根小棒。`
+            });
+          }
+          if (mode === "circles") {
+            const circles = rand(3, 5);
+            const answer = (circles - 1) * 2;
+            return item({
+              question: `${circles} 個圓形排成一直線，相鄰兩圓重疊並有 2 個交點。共有幾多個交點？`,
+              visualItems: [`overlap-circles:${circles}`],
+              options: numberOptions(answer, [circles * 2, circles - 1, answer + 2]),
+              answer,
+              hint: `${circles} 個圓只有 ${circles - 1} 對相鄰圓，每對產生 2 個交點。`,
+              explain: `${circles - 1} x 2 = ${answer}，所以共有 ${answer} 個交點。`
+            });
+          }
           const squares = rand(3, 6);
           const answer = 4 + (squares - 1) * 3;
           return item({
@@ -2235,6 +2373,32 @@
           });
         },
         () => {
+          const mode = choice(["square-grid", "triangle-grid", "combined"]);
+          if (mode === "triangle-grid") {
+            const size = choice([3, 4]);
+            const answer = size === 3 ? 13 : 27;
+            const breakdown = size === 3
+              ? "9 個最小三角形、3 個中三角形、1 個大三角形"
+              : "16 個最小三角形、7 個邊長 2 格三角形、3 個邊長 3 格三角形、1 個大三角形";
+            return item({
+              question: `一個大三角形每邊分成 ${size} 份。圖中一共有幾多個不同大小的三角形？`,
+              visualItems: [`triangle-grid:${size}`],
+              options: numberOptions(answer, [size * size, answer - size, answer + size]),
+              answer,
+              hint: "先由最小三角形開始，按大小逐層數，倒轉的三角形都要計。",
+              explain: `${breakdown}；合共 ${answer} 個三角形。`
+            });
+          }
+          if (mode === "combined") {
+            return item({
+              question: "左圖與右圖內所有大小的三角形合共幾多個？",
+              visualItems: ["square-diagonals", "+", "triangle-grid:2"],
+              options: numberOptions(13, [8, 10, 15]),
+              answer: 13,
+              hint: "兩幅圖分開數：左圖先數小三角形和大三角形，右圖亦一樣。",
+              explain: "左邊正方形有 8 個三角形；右邊三角形網格有 5 個；8 + 5 = 13。"
+            });
+          }
           const size = choice([4, 5]);
           const counts = Array.from({ length: size }, (_, index) => (size - index) ** 2);
           const answer = counts.reduce((total, count) => total + count, 0);
@@ -2463,6 +2627,59 @@
       `;
     }
 
+    function triangleGridMarkup(size) {
+      const point = (row, column) => ({
+        x: 50 - 42 * row / size + 84 * column / size,
+        y: 6 + 76 * row / size
+      });
+      const lines = [];
+      const addLine = (from, to) => {
+        lines.push(`<line class="geometry-line" x1="${from.x.toFixed(2)}" y1="${from.y.toFixed(2)}" x2="${to.x.toFixed(2)}" y2="${to.y.toFixed(2)}"></line>`);
+      };
+      for (let row = 0; row <= size; row += 1) {
+        for (let column = 0; column <= row; column += 1) {
+          if (column < row) addLine(point(row, column), point(row, column + 1));
+          if (row < size) {
+            addLine(point(row, column), point(row + 1, column));
+            addLine(point(row, column), point(row + 1, column + 1));
+          }
+        }
+      }
+      return `<svg class="geometry-svg" viewBox="0 0 100 88" role="img" aria-label="分成小三角形的三角形網格">${lines.join("")}</svg>`;
+    }
+
+    function triangleChainMarkup(count) {
+      const points = Array.from({ length: count + 2 }, (_, index) => ({
+        x: 10 + index * 30,
+        y: index % 2 === 0 ? 72 : 18
+      }));
+      const triangles = Array.from({ length: count }, (_, index) => {
+        const values = points.slice(index, index + 3).map(point => `${point.x},${point.y}`).join(" ");
+        return `<polygon class="${index % 2 === 0 ? "triangle-fill-a" : "triangle-fill-b"}" points="${values}"></polygon>`;
+      }).join("");
+      const width = 30 * (count + 1) + 20;
+      return `<svg class="geometry-svg" viewBox="0 0 ${width} 90" role="img" aria-label="${count} 個相連三角形">${triangles}</svg>`;
+    }
+
+    function overlapCirclesMarkup(count) {
+      const spacing = 34;
+      const circles = Array.from({ length: count }, (_, index) => (
+        `<circle class="circle-fill" cx="${30 + index * spacing}" cy="42" r="24"></circle>`
+      )).join("");
+      const width = 60 + (count - 1) * spacing;
+      return `<svg class="geometry-svg" viewBox="0 0 ${width} 84" role="img" aria-label="${count} 個相鄰重疊的圓形">${circles}</svg>`;
+    }
+
+    function squareDiagonalsMarkup() {
+      return `
+        <svg class="geometry-svg" viewBox="0 0 100 100" role="img" aria-label="畫有兩條對角線的正方形">
+          <rect class="triangle-fill-b" x="9" y="9" width="82" height="82"></rect>
+          <line class="geometry-line" x1="9" y1="9" x2="91" y2="91"></line>
+          <line class="geometry-line" x1="91" y1="9" x2="9" y2="91"></line>
+        </svg>
+      `;
+    }
+
     function shapeMarkup(item) {
       if (item === "circle") return "<span class='shape circle'></span>";
       if (item === "square") return "<span class='shape square'></span>";
@@ -2477,6 +2694,10 @@
         const count = Number(item.split(":")[1]);
         return `<span class="joined-squares" style="--square-count:${count}" aria-label="${count} 個相連正方形">${"<span></span>".repeat(count)}</span>`;
       }
+      if (/^triangle-grid:\d$/.test(item)) return triangleGridMarkup(Number(item.split(":")[1]));
+      if (/^triangle-chain:\d$/.test(item)) return triangleChainMarkup(Number(item.split(":")[1]));
+      if (/^overlap-circles:\d$/.test(item)) return overlapCirclesMarkup(Number(item.split(":")[1]));
+      if (item === "square-diagonals") return squareDiagonalsMarkup();
       if (item === "grid2x2") {
         return "<span class='mini-grid' aria-label='2 乘 2 方格'><span></span><span></span><span></span><span></span></span>";
       }
