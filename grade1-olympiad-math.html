@@ -420,6 +420,139 @@
       color: #6b4a00;
     }
 
+    .feedback.advanced {
+      padding: clamp(12px, 2vw, 18px);
+      font-size: clamp(17px, 2.2vw, 22px);
+      font-weight: 700;
+    }
+
+    .advanced-hint {
+      display: grid;
+      gap: 12px;
+    }
+
+    .advanced-hint-header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #ffe49a;
+      border: 2px solid #dbab32;
+    }
+
+    .advanced-hint-header .tool-icon {
+      flex: 0 0 auto;
+      background: #ffffff;
+      color: #8a5a00;
+    }
+
+    .advanced-hint-header h3 {
+      margin: 0 0 3px;
+      color: #573900;
+      font-size: clamp(21px, 2.9vw, 29px);
+      line-height: 1.15;
+    }
+
+    .advanced-hint-header p,
+    .hint-step p {
+      margin: 0;
+    }
+
+    .hint-step {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: 11px;
+      align-items: start;
+      padding: 12px;
+      border: 2px solid #ead29a;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .hint-step-number {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #3578b8;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 950;
+    }
+
+    .hint-step h4 {
+      margin: 0 0 5px;
+      color: #244e75;
+      font-size: clamp(19px, 2.5vw, 25px);
+      line-height: 1.2;
+    }
+
+    .hint-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin-top: 9px;
+      padding: 10px;
+      border: 2px dashed #8ab8d8;
+      border-radius: 14px;
+      background: #f4fbff;
+    }
+
+    .hint-diagram .shape {
+      min-width: 42px;
+      width: auto;
+      height: 42px;
+      padding: 0 9px;
+      border-width: 2px;
+      border-radius: 10px;
+      box-shadow: none;
+      font-size: 19px;
+    }
+
+    .hint-diagram .circle,
+    .hint-diagram .square {
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+      padding: 0;
+    }
+
+    .hint-diagram .triangle {
+      width: 0;
+      min-width: 0;
+      height: 0;
+      padding: 0;
+      border: 0;
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-bottom: 34px solid #ff9a76;
+      border-radius: 0;
+    }
+
+    .hint-diagram .mini-grid {
+      grid-template-columns: repeat(2, 26px);
+      grid-template-rows: repeat(2, 26px);
+      border-width: 2px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .hint-step {
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .hint-step-number {
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+      }
+    }
+
     .side h3,
     .overview h3,
     .source-box h3 {
@@ -2183,6 +2316,15 @@
       });
     }
 
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
     function shapeMarkup(item) {
       if (item === "circle") return "<span class='shape circle'></span>";
       if (item === "square") return "<span class='shape square'></span>";
@@ -2190,12 +2332,70 @@
       if (item === "grid2x2") {
         return "<span class='mini-grid' aria-label='2 乘 2 方格'><span></span><span></span><span></span><span></span></span>";
       }
-      return `<span class="shape">${item}</span>`;
+      return `<span class="shape">${escapeHtml(item)}</span>`;
     }
 
     function renderVisual(source) {
       const items = Array.isArray(source) ? source : VISUALS[source] || [];
       visualArea.innerHTML = items.map(shapeMarkup).join("");
+    }
+
+    function buildAdvancedHint(item, topic) {
+      const visualItems = Array.isArray(item.visualItems)
+        ? item.visualItems
+        : VISUALS[item.visual] || [];
+      const levelName = LEVEL_NAMES[levelIndex];
+      const diagram = visualItems.length
+        ? `<div class="hint-diagram" aria-label="題目資料圖">${visualItems.map(shapeMarkup).join("")}</div>`
+        : "";
+
+      return `
+        <section class="advanced-hint" role="region" aria-label="${escapeHtml(levelName)}拆題教學">
+          <div class="advanced-hint-header">
+            <span class="tool-icon" aria-hidden="true">?</span>
+            <div>
+              <h3>${escapeHtml(levelName)}拆題教學</h3>
+              <p>跟住 5 步慢慢做，唔使心急。</p>
+            </div>
+          </div>
+          <div class="hint-step">
+            <span class="hint-step-number">1</span>
+            <div>
+              <h4>先找問題</h4>
+              <p>${escapeHtml(item.question)}</p>
+            </div>
+          </div>
+          <div class="hint-step">
+            <span class="hint-step-number">2</span>
+            <div>
+              <h4>整理題目資料</h4>
+              <p>逐個睇清楚數字、圖形、次序或位置，把有用資料放埋一齊。</p>
+              ${diagram}
+            </div>
+          </div>
+          <div class="hint-step">
+            <span class="hint-step-number">3</span>
+            <div>
+              <h4>揀啱方法</h4>
+              <p>${escapeHtml(topic.method)} ${escapeHtml(item.hint)}</p>
+            </div>
+          </div>
+          <div class="hint-step">
+            <span class="hint-step-number">4</span>
+            <div>
+              <h4>逐步計算或推理</h4>
+              <p>${escapeHtml(item.explain)}</p>
+            </div>
+          </div>
+          <div class="hint-step">
+            <span class="hint-step-number">5</span>
+            <div>
+              <h4>放回題目檢查</h4>
+              <p>將結果「${escapeHtml(item.answer)}」放返入題目，核對數量、次序、位置同題目所問嘅內容，再喺選項中找相同答案。</p>
+            </div>
+          </div>
+        </section>
+      `;
     }
 
     function renderTopics() {
@@ -2331,8 +2531,13 @@
 
     document.getElementById("hintBtn").addEventListener("click", () => {
       const item = currentItem;
-      feedback.className = "feedback show try";
-      feedback.textContent = item.hint;
+      if (levelIndex >= 3) {
+        feedback.className = "feedback show try advanced";
+        feedback.innerHTML = buildAdvancedHint(item, TOPICS[topicIndex]);
+      } else {
+        feedback.className = "feedback show try";
+        feedback.textContent = item.hint;
+      }
       playTone("tap");
     });
 
