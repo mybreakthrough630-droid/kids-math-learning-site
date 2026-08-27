@@ -302,6 +302,18 @@
       background: #f4fbff;
     }
 
+    .visual[hidden] {
+      display: none;
+    }
+
+    .visual.diagram-panel {
+      justify-content: center;
+      min-height: 150px;
+      background: #ffffff;
+      border-style: solid;
+      border-color: #c9dfed;
+    }
+
     .shape {
       display: inline-grid;
       place-items: center;
@@ -361,6 +373,87 @@
     .mini-grid span {
       border: 2px solid #36566f;
       background: #fffbdd;
+    }
+
+    .rectangle-shape {
+      display: inline-block;
+      width: clamp(120px, 24vw, 190px);
+      height: clamp(66px, 13vw, 100px);
+      border: 5px solid #36566f;
+      border-radius: 8px;
+      background: #dff4ff;
+    }
+
+    .math-grid {
+      --grid-size: 2;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-size), clamp(30px, 6vw, 54px));
+      grid-template-rows: repeat(var(--grid-size), clamp(30px, 6vw, 54px));
+      border: 4px solid #36566f;
+      background: #ffffff;
+    }
+
+    .math-grid span {
+      border: 1.5px solid #36566f;
+      background: #fff8cf;
+    }
+
+    .joined-squares {
+      --square-count: 3;
+      display: grid;
+      grid-template-columns: repeat(var(--square-count), clamp(38px, 7vw, 62px));
+      grid-template-rows: clamp(38px, 7vw, 62px);
+    }
+
+    .joined-squares span {
+      border: 4px solid #36566f;
+      background: #dff4ff;
+    }
+
+    .joined-squares span + span {
+      border-left: 0;
+    }
+
+    .clock-face {
+      display: block;
+      width: clamp(190px, 38vw, 280px);
+      height: auto;
+      filter: drop-shadow(0 5px 0 rgba(32, 48, 66, 0.1));
+    }
+
+    .clock-face .clock-rim {
+      fill: #fffdf4;
+      stroke: #36566f;
+      stroke-width: 3.5;
+    }
+
+    .clock-face .clock-tick {
+      stroke: #7694aa;
+      stroke-width: 1.6;
+    }
+
+    .clock-face .clock-number {
+      fill: #203042;
+      font-size: 7px;
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .clock-face .hour-hand {
+      stroke: #e35c55;
+      stroke-width: 4.2;
+      stroke-linecap: round;
+    }
+
+    .clock-face .minute-hand {
+      stroke: #2878b8;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+    }
+
+    .clock-face .clock-pin {
+      fill: #203042;
     }
 
     .answers {
@@ -1152,7 +1245,7 @@
         title: "量度、時間、錢",
         tag: "生活數學",
         method: "量度題比較長短；時間題看長針和短針；錢題先付錢再看剩幾多。",
-        summary: "非標準量度、整點時間、簡單購物。",
+        summary: "非標準量度、整點及非整點時間、簡單購物。",
         levels: [
           {
             question: "3 點正時，長針指住 12，短針指住幾多？",
@@ -1421,31 +1514,39 @@
       ],
       [
         () => {
-          const a = rand(3, 8);
-          const b = rand(2, 7);
-          const answer = a + b;
+          const useSubtraction = Math.random() < 0.5;
+          const a = useSubtraction ? rand(7, 14) : rand(3, 8);
+          const b = rand(2, Math.min(7, a - 1));
+          const answer = useSubtraction ? a - b : a + b;
           return item({
-            question: `${a} + ${b} = □`,
-            visualItems: [...Array(a).fill("circle"), "+", ...Array(b).fill("square")],
+            question: `${a} ${useSubtraction ? "-" : "+"} ${b} = □`,
+            visualItems: [a, useSubtraction ? "-" : "+", b],
             options: numberOptions(answer),
             answer,
-            hint: `由 ${a} 開始向後數 ${b} 下。`,
-            explain: `${a} + ${b} = ${answer}。`
+            hint: useSubtraction
+              ? `由 ${a} 開始向前數 ${b} 下。`
+              : `由 ${a} 開始向後數 ${b} 下。`,
+            explain: `${a} ${useSubtraction ? "-" : "+"} ${b} = ${answer}。`
           });
         },
         () => {
-          const a = rand(7, 9);
-          const b = rand(5, 9);
-          const need = 10 - a;
-          const left = b - need;
-          const answer = a + b;
+          const useSubtraction = Math.random() < 0.5;
+          const a = useSubtraction ? rand(12, 18) : rand(7, 9);
+          const bridge = useSubtraction ? a - 10 : 10 - a;
+          const b = useSubtraction ? rand(Math.max(5, bridge + 1), 9) : rand(5, 9);
+          const left = b - bridge;
+          const answer = useSubtraction ? a - b : a + b;
           return item({
-            question: `${a} + ${b} = □`,
-            visualItems: [a, "+", need, "+", left, "=", answer],
+            question: `${a} ${useSubtraction ? "-" : "+"} ${b} = □`,
+            visualItems: [a, useSubtraction ? "-" : "+", b],
             options: numberOptions(answer, [answer - 3, answer + 3, answer + 4]),
             answer,
-            hint: `${a} 差 ${need} 就到 10，可以先湊十。`,
-            explain: `${a} + ${b} = ${a} + ${need} + ${left} = 10 + ${left} = ${answer}。`
+            hint: useSubtraction
+              ? `先由 ${a} 減 ${bridge} 到 10，再減 ${left}。`
+              : `${a} 差 ${bridge} 就到 10，可以先湊十。`,
+            explain: useSubtraction
+              ? `${a} - ${b} = ${a} - ${bridge} - ${left} = 10 - ${left} = ${answer}。`
+              : `${a} + ${b} = ${a} + ${bridge} + ${left} = 10 + ${left} = ${answer}。`
           });
         },
         () => {
@@ -1681,11 +1782,11 @@
           const shape = choice([
             { name: "三角形", corners: 3, token: "triangle" },
             { name: "正方形", corners: 4, token: "square" },
-            { name: "長方形", corners: 4, token: "□" }
+            { name: "長方形", corners: 4, token: "rectangle" }
           ]);
           return item({
             question: `一個${shape.name}有幾多個角？`,
-            visualItems: [shape.token, `${shape.corners} 角`],
+            visualItems: [shape.token],
             options: numberOptions(shape.corners),
             answer: shape.corners,
             hint: `沿住${shape.name}邊邊數角。`,
@@ -1710,7 +1811,7 @@
           const answer = size === 2 ? 5 : 14;
           return item({
             question: `一個 ${size} 格乘 ${size} 格的大方格，一共有幾多個正方形？`,
-            visualItems: size === 2 ? ["grid2x2"] : [`${size}x${size}`, "數小格", "數大格"],
+            visualItems: [`grid:${size}`],
             options: numberOptions(answer, [size * size, answer - 1, answer + 2]),
             answer,
             hint: "先數 1 格小正方形，再數較大的正方形。",
@@ -1725,7 +1826,7 @@
           const hour = rand(1, 12);
           return item({
             question: `${hour} 點正時，長針指住 12，短針指住幾多？`,
-            visualItems: [`${hour}:00`, "短針", "→", hour],
+            visualItems: [`clock:${hour}:00`],
             options: numberOptions(hour, [12, hour === 12 ? 1 : hour + 1, Math.max(1, hour - 1)]),
             answer: hour,
             hint: "整點時長針在 12，短針指出幾點。",
@@ -1746,23 +1847,22 @@
           });
         },
         () => {
-          const money = rand(8, 20);
-          const spent = rand(3, money - 4);
-          const left = money - spent;
-          const price = rand(3, 12);
-          const enough = left >= price;
-          const answer = `剩 ${left} 元，${enough ? "夠" : "不夠"}`;
+          const hour = rand(1, 11);
+          const minute = choice([15, 30, 45]);
+          const answer = `${hour} 點 ${minute} 分`;
+          const nextHour = hour + 1;
+          const otherHour = hour === 1 ? 3 : hour - 1;
           return item({
-            question: `樂樂有 ${money} 元，買糖用了 ${spent} 元。剩下的錢夠買 ${price} 元鉛筆嗎？`,
-            visualItems: [`${money}元`, "-", `${spent}元`, "=", `${left}元`, `鉛筆${price}元`],
+            question: "睇圖中時鐘。現在是幾點幾分？",
+            visualItems: [`clock:${hour}:${minute}`],
             options: textOptions(answer, [
-              `剩 ${left} 元，${enough ? "不夠" : "夠"}`,
-              `剩 ${left + 1} 元，${left + 1 >= price ? "夠" : "不夠"}`,
-              `剩 ${Math.max(0, left - 1)} 元，${Math.max(0, left - 1) >= price ? "夠" : "不夠"}`
+              `${hour} 點 ${minute === 15 ? 45 : 15} 分`,
+              `${nextHour} 點 ${minute} 分`,
+              `${otherHour} 點 ${minute} 分`
             ]),
             answer,
-            hint: "先計剩下幾多，再同鉛筆價錢比較。",
-            explain: `${money} - ${spent} = ${left}，${left} 元${enough ? "不少過" : "少過"} ${price} 元，所以${enough ? "夠" : "不夠"}買鉛筆。`
+            hint: `長針指住 ${minute / 5}，即是 ${minute} 分；短針已經行過 ${hour}。`,
+            explain: `長針每行一個數是 5 分鐘，指住 ${minute / 5} 即是 ${minute} 分；短針在 ${hour} 和 ${nextHour} 之間，所以是 ${answer}。`
           });
         }
       ],
@@ -2127,7 +2227,7 @@
           const answer = 4 + (squares - 1) * 3;
           return item({
             question: `${squares} 個正方形排成一直行，相鄰兩個共用一條邊。一共要幾多根小棒？`,
-            visualItems: Array.from({ length: squares }, (_, index) => `方格${index + 1}`),
+            visualItems: [`joined-squares:${squares}`],
             options: numberOptions(answer, [squares * 4, answer - 1, answer + 3]),
             answer,
             hint: "第一個正方形要 4 根，其後每加一個只需多 3 根。",
@@ -2141,7 +2241,7 @@
           const sizeNames = counts.map((count, index) => `${index + 1}x${index + 1} 有 ${count} 個`);
           return item({
             question: `一個 ${size} 格乘 ${size} 格的大方格，一共有幾多個不同大小的正方形？`,
-            visualItems: [`${size}x${size} 方格`, "先小後大"],
+            visualItems: [`grid:${size}`],
             options: numberOptions(answer, [size * size, answer - 1, answer - size]),
             answer,
             hint: `分開數 1x1、2x2，一直數到 ${size}x${size} 的正方形。`,
@@ -2325,10 +2425,58 @@
         .replaceAll("'", "&#039;");
     }
 
+    function clockMarkup(token) {
+      const match = /^clock:(\d{1,2}):(\d{2})$/.exec(token);
+      if (!match) return "";
+      const hour = Number(match[1]);
+      const minute = Number(match[2]);
+      const minuteAngle = minute * 6;
+      const hourAngle = (hour % 12) * 30 + minute * 0.5;
+      const point = (angle, length) => {
+        const radians = (angle - 90) * Math.PI / 180;
+        return {
+          x: 50 + Math.cos(radians) * length,
+          y: 50 + Math.sin(radians) * length
+        };
+      };
+      const minutePoint = point(minuteAngle, 35);
+      const hourPoint = point(hourAngle, 24);
+      const ticks = Array.from({ length: 12 }, (_, index) => {
+        const outer = point(index * 30, 43);
+        const inner = point(index * 30, 39);
+        return `<line class="clock-tick" x1="${inner.x.toFixed(2)}" y1="${inner.y.toFixed(2)}" x2="${outer.x.toFixed(2)}" y2="${outer.y.toFixed(2)}"></line>`;
+      }).join("");
+      const numbers = Array.from({ length: 12 }, (_, index) => {
+        const value = index === 0 ? 12 : index;
+        const position = point(index * 30, 32);
+        return `<text class="clock-number" x="${position.x.toFixed(2)}" y="${position.y.toFixed(2)}">${value}</text>`;
+      }).join("");
+      return `
+        <svg class="clock-face" viewBox="0 0 100 100" role="img" aria-label="時鐘圖形">
+          <circle class="clock-rim" cx="50" cy="50" r="47"></circle>
+          ${ticks}
+          ${numbers}
+          <line class="hour-hand" x1="50" y1="50" x2="${hourPoint.x.toFixed(2)}" y2="${hourPoint.y.toFixed(2)}"></line>
+          <line class="minute-hand" x1="50" y1="50" x2="${minutePoint.x.toFixed(2)}" y2="${minutePoint.y.toFixed(2)}"></line>
+          <circle class="clock-pin" cx="50" cy="50" r="2.5"></circle>
+        </svg>
+      `;
+    }
+
     function shapeMarkup(item) {
       if (item === "circle") return "<span class='shape circle'></span>";
       if (item === "square") return "<span class='shape square'></span>";
       if (item === "triangle") return "<span class='shape triangle' aria-label='三角形'></span>";
+      if (item === "rectangle") return "<span class='rectangle-shape' aria-label='長方形'></span>";
+      if (/^clock:\d{1,2}:\d{2}$/.test(item)) return clockMarkup(item);
+      if (/^grid:\d$/.test(item)) {
+        const size = Number(item.split(":")[1]);
+        return `<span class="math-grid" style="--grid-size:${size}" aria-label="${size} 乘 ${size} 方格">${"<span></span>".repeat(size * size)}</span>`;
+      }
+      if (/^joined-squares:\d$/.test(item)) {
+        const count = Number(item.split(":")[1]);
+        return `<span class="joined-squares" style="--square-count:${count}" aria-label="${count} 個相連正方形">${"<span></span>".repeat(count)}</span>`;
+      }
       if (item === "grid2x2") {
         return "<span class='mini-grid' aria-label='2 乘 2 方格'><span></span><span></span><span></span><span></span></span>";
       }
@@ -2337,7 +2485,11 @@
 
     function renderVisual(source) {
       const items = Array.isArray(source) ? source : VISUALS[source] || [];
-      visualArea.innerHTML = items.map(shapeMarkup).join("");
+      const hasClock = items.some(value => /^clock:\d{1,2}:\d{2}$/.test(String(value)));
+      const shouldShow = topicIndex === 4 || topicIndex === 7 || hasClock;
+      visualArea.hidden = !shouldShow;
+      visualArea.classList.toggle("diagram-panel", shouldShow);
+      visualArea.innerHTML = shouldShow ? items.map(shapeMarkup).join("") : "";
     }
 
     function buildAdvancedHint(item, topic) {
