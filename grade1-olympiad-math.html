@@ -50,7 +50,7 @@
     }
 
     main {
-      width: min(1220px, 100%);
+      width: min(1480px, 100%);
       margin: 0 auto;
       padding: 12px 16px 18px;
     }
@@ -102,14 +102,10 @@
     }
 
     .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 320px;
-      gap: 18px;
-      align-items: start;
+      display: block;
     }
 
     .workspace,
-    .side,
     .overview-card,
     .source-box {
       background: rgba(255, 255, 255, 0.94);
@@ -121,12 +117,6 @@
     .workspace {
       min-height: 620px;
       padding: clamp(14px, 2.2vw, 22px);
-    }
-
-    .side {
-      position: sticky;
-      top: 16px;
-      padding: 16px;
     }
 
     .toolbar {
@@ -682,7 +672,6 @@
       }
     }
 
-    .side h3,
     .overview h3,
     .source-box h3 {
       margin: 0 0 12px;
@@ -730,10 +719,8 @@
 
     .topic-list {
       display: grid;
-      gap: 8px;
-      max-height: 560px;
-      overflow: auto;
-      padding-right: 4px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
     }
 
     .topic-btn {
@@ -742,10 +729,28 @@
       gap: 8px;
       align-items: center;
       min-height: 64px;
-      padding: 8px;
+      padding: 12px;
       text-align: left;
       font-size: 18px;
       background: #ffffff;
+    }
+
+    .topic-btn-copy {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .topic-btn-title {
+      font-size: clamp(18px, 2vw, 23px);
+      line-height: 1.15;
+    }
+
+    .topic-btn-summary {
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
     }
 
     .topic-btn.active {
@@ -828,12 +833,7 @@
         justify-content: center;
       }
 
-      .side {
-        position: static;
-      }
-
       .topic-list {
-        max-height: none;
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
@@ -997,8 +997,8 @@
         </section>
 
         <section class="overview">
-          <h3>題型總覽</h3>
-          <div class="overview-grid" id="overviewGrid"></div>
+          <h3>題型總覽（按一下揀題型）</h3>
+          <div class="topic-list" id="topicList"></div>
         </section>
 
         <section class="source-box">
@@ -1012,10 +1012,6 @@
         </section>
       </article>
 
-      <aside class="side">
-        <h3>揀題型</h3>
-        <div class="topic-list" id="topicList"></div>
-      </aside>
     </section>
   </main>
 
@@ -2531,8 +2527,364 @@
       ]
     ];
 
+    const ADVANCED_VARIANT_GENERATORS = [
+      [
+        () => {
+          const digits = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 2);
+          const highDigit = Math.max(...digits);
+          const lowDigit = Math.min(...digits);
+          const largest = highDigit * 10 + lowDigit;
+          const smallest = lowDigit * 10 + highDigit;
+          const answer = largest - smallest;
+          return item({
+            question: `用數字 ${digits.join("、")} 各一次，組成最大和最小的兩位數。兩數相差幾多？`,
+            visualItems: digits,
+            options: numberOptions(answer, [largest, smallest, highDigit - lowDigit]),
+            answer,
+            hint: "較大的數放十位可組成最大數；較小的數放十位可組成最小數。",
+            explain: `最大數是 ${largest}，最小數是 ${smallest}；${largest} - ${smallest} = ${answer}。`
+          });
+        },
+        () => {
+          const ones = rand(1, 5);
+          const difference = rand(1, 3);
+          const tens = ones + difference;
+          const sum = tens + ones;
+          const answer = tens * 10 + ones;
+          return item({
+            question: `一個兩位數的十位與個位合共是 ${sum}，十位比個位大 ${difference}。這個數是幾多？`,
+            visualItems: [`十位 + 個位 = ${sum}`, `十位 - 個位 = ${difference}`],
+            options: numberOptions(answer, [ones * 10 + tens, sum * 10 + difference, answer + 10]),
+            answer,
+            hint: "找兩個相加等於總和、相差又符合條件的數字。",
+            explain: `${tens} + ${ones} = ${sum}，${tens} - ${ones} = ${difference}；十位是 ${tens}、個位是 ${ones}，所以是 ${answer}。`
+          });
+        }
+      ],
+      [
+        () => {
+          const left = rand(8, 18);
+          const rightA = rand(left + 3, left + 12);
+          const rightB = rand(4, 10);
+          const answer = rightA + rightB - left;
+          return item({
+            question: `${left} + □ = ${rightA} + ${rightB}。□ 是幾多？`,
+            visualItems: [left, "+", "?", "=", rightA, "+", rightB],
+            options: numberOptions(answer, [rightA + rightB, answer - rightB, answer + left]),
+            answer,
+            hint: "先計等號右邊，再減去左邊已知的數。",
+            explain: `${rightA} + ${rightB} = ${rightA + rightB}；${rightA + rightB} - ${left} = ${answer}。`
+          });
+        },
+        () => {
+          const a = rand(16, 28);
+          const b = rand(4, 8);
+          const c = rand(2, 7);
+          const patterns = [
+            { label: "＋、＋", result: a + b + c },
+            { label: "＋、－", result: a + b - c },
+            { label: "－、＋", result: a - b + c },
+            { label: "－、－", result: a - b - c }
+          ];
+          const picked = choice(patterns);
+          return item({
+            question: `${a} □ ${b} □ ${c} = ${picked.result}。兩個方格應放甚麼符號？`,
+            visualItems: [a, "□", b, "□", c, "=", picked.result],
+            options: shuffle(patterns.map(pattern => pattern.label)),
+            answer: picked.label,
+            hint: "把四組加減符號逐一代入，由左至右計算。",
+            explain: `放入「${picked.label}」後，算式結果是 ${picked.result}，所以這組符號正確。`
+          });
+        }
+      ],
+      [
+        () => {
+          const bagA = rand(16, 28);
+          const less = rand(4, 9);
+          const bagB = bagA - less;
+          const moved = rand(2, 5);
+          const answer = bagB + moved;
+          return item({
+            question: `甲袋有 ${bagA} 粒波，乙袋比甲袋少 ${less} 粒。由甲袋移 ${moved} 粒到乙袋後，乙袋有幾多粒？`,
+            visualItems: [`甲 ${bagA}`, `乙少${less}`, `甲→乙 ${moved}`],
+            options: numberOptions(answer, [bagA - moved, bagB, answer + less]),
+            answer,
+            hint: "先求乙袋原有幾多，再加上移入的波。",
+            explain: `乙袋原有 ${bagA} - ${less} = ${bagB} 粒；移入後有 ${bagB} + ${moved} = ${answer} 粒。`
+          });
+        },
+        () => {
+          const bagB = rand(8, 16);
+          const moved = rand(2, 6);
+          const bagA = bagB + moved * 2;
+          const answer = bagA + bagB;
+          return item({
+            question: `甲袋比乙袋多一些波。由甲袋移 ${moved} 粒到乙袋後，兩袋同樣多。乙袋原有 ${bagB} 粒，兩袋原有合共幾多粒？`,
+            visualItems: [`甲→乙 ${moved}`, `移後相同`, `乙原有${bagB}`],
+            options: numberOptions(answer, [bagB * 2, bagA, answer + moved]),
+            answer,
+            hint: `移走 ${moved}、另一袋又增加 ${moved}，原本相差 ${moved * 2} 粒。`,
+            explain: `甲袋原有 ${bagB} + ${moved * 2} = ${bagA} 粒；合共 ${bagA} + ${bagB} = ${answer} 粒。`
+          });
+        }
+      ],
+      [
+        () => {
+          const subtractA = rand(2, 4);
+          const subtractB = rand(5, 8);
+          const sequence = [rand(58, 78)];
+          for (let index = 0; index < 5; index += 1) {
+            sequence.push(sequence[index] - (index % 2 === 0 ? subtractA : subtractB));
+          }
+          const answer = sequence[5];
+          return item({
+            question: `${sequence.slice(0, 5).join("，")}，□。輪流減 ${subtractA}、減 ${subtractB}，□ 是幾多？`,
+            visualItems: [`-${subtractA}`, `-${subtractB}`, `-${subtractA}`, `-${subtractB}`],
+            options: numberOptions(answer, [answer + subtractA, answer + subtractB, answer - subtractB]),
+            answer,
+            hint: `減法規律輪流是 -${subtractA}、-${subtractB}。`,
+            explain: `上一個數 ${sequence[4]} 要減 ${subtractA}；${sequence[4]} - ${subtractA} = ${answer}。`
+          });
+        },
+        () => {
+          const firstAdd = rand(2, 4);
+          const sequence = [rand(1, 5)];
+          for (let index = 0; index < 5; index += 1) sequence.push(sequence[index] + firstAdd + index * 2);
+          const answer = sequence[5];
+          return item({
+            question: `${sequence.slice(0, 5).join("，")}，□。每次增加的數再多 2，□ 是幾多？`,
+            visualItems: Array.from({ length: 5 }, (_, index) => `+${firstAdd + index * 2}`),
+            options: numberOptions(answer, [sequence[4] + firstAdd, answer - 2, answer + 2]),
+            answer,
+            hint: `相鄰數依次加 ${Array.from({ length: 5 }, (_, index) => firstAdd + index * 2).join("、")}。`,
+            explain: `最後一次要加 ${firstAdd + 8}；${sequence[4]} + ${firstAdd + 8} = ${answer}。`
+          });
+        }
+      ],
+      [
+        () => {
+          const shapes = shuffle(SHAPE_WORDS);
+          const [a, b, c] = shapes;
+          const sequence = [a, b, c, b, c, a, c, a, b];
+          return item({
+            question: `${sequence.map(shape => shape.word).join("、")}、□。每 3 個一組向前輪轉，□ 是？`,
+            visualItems: [...sequence.map(shape => shape.token), "?"],
+            options: textOptions(a.word, SHAPE_WORDS.map(shape => shape.word).concat(["星"])),
+            answer: a.word,
+            hint: `三組分別是「${a.word}${b.word}${c.word}」、「${b.word}${c.word}${a.word}」、「${c.word}${a.word}${b.word}」。`,
+            explain: `下一組回到第一組，所以第一個是${a.word}。`
+          });
+        },
+        () => {
+          const group = rand(5, 7);
+          const circles = group;
+          const squares = group + 1;
+          const answer = circles + squares;
+          return item({
+            question: `第 1 組有 1 個圓和 2 個方形，第 2 組有 2 個圓和 3 個方形。照此規律，第 ${group} 組共有幾多個圖形？`,
+            visualItems: ["circle", "square", "square", "→", "circle", "circle", "square", "square", "square"],
+            options: numberOptions(answer, [group * 2, group + 1, answer + 2]),
+            answer,
+            hint: `第 ${group} 組有 ${group} 個圓和 ${group + 1} 個方形。`,
+            explain: `${group} + ${group + 1} = ${answer}，所以共有 ${answer} 個圖形。`
+          });
+        }
+      ],
+      [
+        () => {
+          const first = rand(3, 7);
+          const between = rand(2, 6);
+          const second = first + between + 1;
+          return item({
+            question: `安安排第 ${first}，波波排第 ${second}。兩人中間隔幾多人？`,
+            visualItems: [`安安第${first}`, "?", `波波第${second}`],
+            options: numberOptions(between, [second - first, between - 1, between + 2]),
+            answer: between,
+            hint: "兩個位置相減後，還要減去兩人自己。",
+            explain: `${second} - ${first} - 1 = ${between}，所以中間隔 ${between} 人。`
+          });
+        },
+        () => {
+          const total = rand(18, 28);
+          const front = rand(3, 7);
+          const back = rand(3, 7);
+          const answer = total - front - back;
+          return item({
+            question: `${total} 人排隊，安安從前數第 ${front}，波波從後數第 ${back}，而且安安在波波前面。兩人中間隔幾人？`,
+            visualItems: ["前", `安安${front}`, "?", `波波後數${back}`, "後"],
+            options: numberOptions(answer, [answer + 1, total - front, total - back]),
+            answer,
+            hint: "扣除安安及她前面的人，再扣除波波及他後面的人。",
+            explain: `${total} - ${front} - ${back} = ${answer}，所以兩人中間隔 ${answer} 人。`
+          });
+        }
+      ],
+      [
+        () => {
+          const birds = rand(2, 5);
+          const cats = rand(2, 5);
+          const animals = birds + cats;
+          const legs = birds * 2 + cats * 4;
+          return item({
+            question: `農場有小鳥和小貓共 ${animals} 隻，共有 ${legs} 隻腳。小鳥有幾多隻？`,
+            visualItems: [`共${animals}隻`, `共${legs}隻腳`, "鳥2腳", "貓4腳"],
+            options: numberOptions(birds, [cats, animals, birds + 2]),
+            answer: birds,
+            hint: "假設全部都是小鳥，再看看多出的腳來自幾隻小貓。",
+            explain: `若全部是小鳥有 ${animals * 2} 隻腳，多出 ${legs - animals * 2} 隻腳；每隻小貓多 2 隻腳，所以有 ${cats} 隻小貓，餘下 ${birds} 隻是小鳥。`
+          });
+        },
+        () => {
+          const colors = rand(3, 5);
+          const answer = colors + 1;
+          return item({
+            question: `袋內有 ${colors} 種顏色的襪，每種都有很多隻。閉眼最少拿幾隻，才保證最少有兩隻同色？`,
+            visualItems: [`${colors}種顏色`, "保證同色一對"],
+            options: numberOptions(answer, [colors, colors * 2, answer + 1]),
+            answer,
+            hint: `最壞情況先每種顏色各拿 1 隻，再拿下一隻。`,
+            explain: `先拿 ${colors} 隻可能全部不同色；第 ${answer} 隻一定與其中一隻同色，所以最少拿 ${answer} 隻。`
+          });
+        }
+      ],
+      [null, null],
+      [
+        () => {
+          const hour = rand(1, 9);
+          const minute = choice([0, 15, 30]);
+          const duration = choice([15, 30]);
+          const totalMinutes = minute + duration;
+          const endHour = hour + Math.floor(totalMinutes / 60);
+          const endMinute = totalMinutes % 60;
+          const answer = `${endHour} 點${endMinute === 0 ? "正" : ` ${endMinute} 分`}`;
+          const startLabel = `${hour} 點${minute === 0 ? "正" : ` ${minute} 分`}`;
+          const wrongTotal = endMinute + 15;
+          const wrongHour = endHour + Math.floor(wrongTotal / 60);
+          const wrongMinute = wrongTotal % 60;
+          return item({
+            question: `活動在 ${startLabel}開始，${duration} 分鐘後結束。結束時間是？`,
+            visualItems: [`clock:${hour}:${String(minute).padStart(2, "0")}`],
+            options: textOptions(answer, [startLabel, `${endHour + 1} 點${endMinute === 0 ? "正" : ` ${endMinute} 分`}`, `${wrongHour} 點${wrongMinute === 0 ? "正" : ` ${wrongMinute} 分`}`]),
+            answer,
+            hint: `由開始時間向前數 ${duration} 分鐘。`,
+            explain: `${hour} 點 ${minute} 分加 ${duration} 分鐘，是 ${answer}。`
+          });
+        },
+        () => {
+          const hour = rand(1, 8);
+          const minute = choice([15, 30, 45]);
+          const duration = choice([45, 60, 75]);
+          const totalMinutes = minute + duration;
+          const endHour = hour + Math.floor(totalMinutes / 60);
+          const endMinute = totalMinutes % 60;
+          const answer = `${endHour} 點${endMinute === 0 ? "正" : ` ${endMinute} 分`}`;
+          const startLabel = `${hour} 點 ${minute} 分`;
+          const wrongMinute = (endMinute + 15) % 60;
+          const wrongHour = endHour + Math.floor((endMinute + 15) / 60);
+          return item({
+            question: `電影在 ${startLabel}開始，播放 ${duration} 分鐘。電影幾點結束？`,
+            visualItems: [`clock:${hour}:${String(minute).padStart(2, "0")}`],
+            options: textOptions(answer, [startLabel, `${endHour + 1} 點${endMinute === 0 ? "正" : ` ${endMinute} 分`}`, `${wrongHour} 點${wrongMinute === 0 ? "正" : ` ${wrongMinute} 分`}`]),
+            answer,
+            hint: "先加到下一個整點，再加剩下的分鐘。",
+            explain: `${hour} 點 ${minute} 分加 ${duration} 分鐘，跨過整點後是 ${answer}。`
+          });
+        }
+      ],
+      [
+        () => {
+          const total = rand(18, 32);
+          const apples = rand(5, 10);
+          const bananas = rand(4, Math.min(9, total - apples - 2));
+          const answer = total - apples - bananas;
+          return item({
+            question: `調查共有 ${total} 人，喜歡蘋果有 ${apples} 人，喜歡香蕉有 ${bananas} 人，其餘喜歡橙。喜歡橙有幾多人？`,
+            visualItems: [`總數${total}`, `蘋果${apples}`, `香蕉${bananas}`, "橙?"],
+            options: numberOptions(answer, [total - apples, total - bananas, apples + bananas]),
+            answer,
+            hint: "用總人數減去已知兩組人數。",
+            explain: `${total} - ${apples} - ${bananas} = ${answer}，所以喜歡橙有 ${answer} 人。`
+          });
+        },
+        () => {
+          const names = ["紅隊", "藍隊", "黃隊"];
+          const increases = shuffle([2, 4, 7]);
+          const starts = names.map(() => rand(4, 9));
+          const answerIndex = increases.indexOf(Math.max(...increases));
+          return item({
+            question: `${names.map((name, index) => `${name}由 ${starts[index]} 分增至 ${starts[index] + increases[index]} 分`).join("；")}。哪一隊增加最多？`,
+            visualItems: names.map((name, index) => `${name} +${increases[index]}`),
+            options: textOptions(names[answerIndex], names.concat(["一樣多"])),
+            answer: names[answerIndex],
+            hint: "每隊都用後來分數減原來分數，再比較增加量。",
+            explain: `${names.map((name, index) => `${name}增加 ${increases[index]} 分`).join("，")}；所以${names[answerIndex]}增加最多。`
+          });
+        }
+      ],
+      [
+        () => {
+          const names = shuffle(["安安", "波波", "詩詩"]);
+          return item({
+            question: `${names[2]}坐最右邊；${names[0]}不坐中間。三人坐左、中、右三個位置，${names[1]}坐哪裡？`,
+            visualItems: ["左", "中", "右"],
+            options: ["左邊", "中間", "右邊", "不能確定"],
+            answer: "中間",
+            hint: `最右是${names[2]}；${names[0]}不能坐中間，只能坐左邊。`,
+            explain: `${names[2]}在右邊，${names[0]}在左邊，所以${names[1]}坐中間。`
+          });
+        },
+        () => {
+          const runners = shuffle(["安安", "波波", "詩詩", "樂樂"]);
+          const answer = runners[3];
+          return item({
+            question: `四人賽跑：${runners[0]}在${runners[1]}前面，${runners[1]}在${runners[2]}前面，${runners[3]}又在${runners[2]}後面。誰最後？`,
+            visualItems: [`${runners[0]}>${runners[1]}`, `${runners[1]}>${runners[2]}`, `${runners[2]}>${runners[3]}`],
+            options: shuffle(runners),
+            answer,
+            hint: "把每句線索接成一條由前至後的次序。",
+            explain: `次序是 ${runners.join("、")}，所以${answer}最後。`
+          });
+        }
+      ],
+      [
+        () => {
+          const count = rand(3, 5);
+          const digits = shuffle([1, 2, 3, 4, 5, 6]).slice(0, count);
+          const answer = count * (count - 1);
+          return item({
+            question: `用 ${digits.join("、")} 中兩個不同數字組成兩位數，數字不能重複，共可組成幾多個？`,
+            visualItems: digits,
+            options: numberOptions(answer, [count, count * 2, answer - count]),
+            answer,
+            hint: `十位有 ${count} 種選擇，個位剩 ${count - 1} 種。`,
+            explain: `${count} x ${count - 1} = ${answer}，所以可組成 ${answer} 個。`
+          });
+        },
+        () => {
+          const count = choice([3, 4]);
+          const digits = shuffle([1, 2, 3, 4, 5]).slice(0, count);
+          const answer = count * (count - 1) * (count - 2);
+          return item({
+            question: `用 ${digits.join("、")} 中三個不同數字組成三位數，每個數字只用一次，共有幾多個？`,
+            visualItems: digits,
+            options: numberOptions(answer, [count * (count - 1), answer - count, answer + count]),
+            answer,
+            hint: `百位有 ${count} 種、十位剩 ${count - 1} 種、個位剩 ${count - 2} 種。`,
+            explain: `${count} x ${count - 1} x ${count - 2} = ${answer}，所以共有 ${answer} 個三位數。`
+          });
+        }
+      ]
+    ];
+
     ADVANCED_QUESTION_GENERATORS.forEach((generators, topicNo) => {
-      RANDOM_QUESTION_GENERATORS[topicNo].push(...generators);
+      const variants = ADVANCED_VARIANT_GENERATORS[topicNo] || [];
+      RANDOM_QUESTION_GENERATORS[topicNo].push(...generators.map((generator, levelOffset) => () => {
+        const pool = [generator, variants[levelOffset]].filter(Boolean);
+        const selectedIndex = rand(0, pool.length - 1);
+        const generated = pool[selectedIndex]();
+        generated.variantKey = selectedIndex === 0 ? "original" : "alternate";
+        return generated;
+      }));
     });
 
     function createQuestion(topic, level) {
@@ -2558,7 +2910,6 @@
     const answers = document.getElementById("answers");
     const feedback = document.getElementById("feedback");
     const topicList = document.getElementById("topicList");
-    const overviewGrid = document.getElementById("overviewGrid");
     const scoreDots = document.getElementById("scoreDots");
 
     function playTone(type) {
@@ -2775,15 +3126,11 @@
       topicList.innerHTML = TOPICS.map((topic, index) => `
         <button type="button" class="topic-btn ${index === topicIndex ? "active" : ""}" data-topic="${index}">
           <span class="badge">${index + 1}</span>
-          <span>${topic.title}</span>
+          <span class="topic-btn-copy">
+            <span class="topic-btn-title">${topic.title}</span>
+            <span class="topic-btn-summary">${topic.summary}</span>
+          </span>
         </button>
-      `).join("");
-
-      overviewGrid.innerHTML = TOPICS.map((topic, index) => `
-        <div class="overview-card">
-          <h4>${index + 1}. ${topic.title}</h4>
-          <p>${topic.summary}</p>
-        </div>
       `).join("");
     }
 
@@ -2813,6 +3160,7 @@
       skillTag.textContent = topic.tag;
       methodText.textContent = topic.method;
       questionText.textContent = item.question;
+      questionText.dataset.variant = item.variantKey || "standard";
       questionText.classList.toggle("long", [...item.question].length > 34);
       renderVisual(item.visualItems || item.visual);
       feedback.className = "feedback";
@@ -2892,6 +3240,7 @@
       topicIndex = Number(button.dataset.topic);
       playTone("tap");
       renderQuestion();
+      document.querySelector(".question-card").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     document.querySelector(".difficulty").addEventListener("click", event => {
