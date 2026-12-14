@@ -909,38 +909,29 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="fox-train.css?v=1">
 </head>
 <body>
   <main>
     <header>
       <div>
+        <div class="rail-label">狐狸號探險列車　•　全線 12 站</div>
         <h1>一年級奧數小樂園</h1>
-        <p class="subtitle">12大常見題型，五個難度，適合6歲小朋友。</p>
-      </div>
-      <div class="mascot-row" aria-hidden="true">
-        <svg class="mascot" viewBox="0 0 120 120" role="img">
-          <title>數學星星</title>
-          <path d="M60 8l13 29 31 3-23 21 7 31-28-16-28 16 7-31-23-21 31-3z" fill="#ffd35c" stroke="#203042" stroke-width="5" stroke-linejoin="round"/>
-          <circle cx="46" cy="54" r="5" fill="#203042"/>
-          <circle cx="74" cy="54" r="5" fill="#203042"/>
-          <path d="M45 72q15 14 31 0" fill="none" stroke="#203042" stroke-width="5" stroke-linecap="round"/>
-        </svg>
-        <svg class="mascot" viewBox="0 0 120 120" role="img">
-          <title>鉛筆朋友</title>
-          <path d="M32 96l10-32 42-42 22 22-42 42z" fill="#8ed8ff" stroke="#203042" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M84 22l10-10 22 22-10 10z" fill="#ff7f8a" stroke="#203042" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M32 96l17-6-11-11z" fill="#ffd35c" stroke="#203042" stroke-width="5" stroke-linejoin="round"/>
-          <circle cx="63" cy="56" r="4" fill="#203042"/>
-          <circle cx="78" cy="41" r="4" fill="#203042"/>
-        </svg>
+        <p class="subtitle">每站答啱 3 題，收集一個動物印章！</p>
       </div>
     </header>
+    <nav class="journey" aria-label="列車路線">
+      <button id="mapBtn">選站地圖</button>
+      <div id="rail"></div>
+      <strong id="album"></strong>
+    </nav>
 
     <section class="layout">
       <article class="workspace">
         <div class="toolbar">
-          <div class="score-strip" aria-live="polite">
-            <span>完成星星</span>
+          <div class="modes"><button id="storyBtn">故事闖關</button><button id="classicBtn">經典練習</button></div>
+          <div class="progress" aria-live="polite">
+            <b id="topicNumber"></b>
             <span id="scoreDots"></span>
           </div>
           <div>
@@ -956,7 +947,7 @@
         </div>
 
         <div class="level-picker">
-          <strong>自由選擇難度</strong>
+          <h2 id="topicTitle"></h2>
           <div class="difficulty" role="group" aria-label="難度">
             <button type="button" data-level="0" class="active">一星</button>
             <button type="button" data-level="1">二星</button>
@@ -966,20 +957,24 @@
           </div>
         </div>
 
-        <div class="topic-meta">
-          <span class="tag" id="topicNumber">第 1 類</span>
-          <span class="tag level" id="levelLabel">一星</span>
-          <span class="tag" id="skillTag">數感</span>
-        </div>
-
-        <h2 id="topicTitle"></h2>
-        <p class="method" id="methodText"></p>
-
         <section class="question-card" aria-live="polite">
-          <p class="question-text" id="questionText"></p>
+          <div class="bubble"><div id="buddy" aria-hidden="true"></div><p class="question-text" id="questionText"></p></div>
           <div class="visual" id="visualArea"></div>
+          <div class="workbench">
+            <div id="mission"></div>
+            <button id="padToggle" aria-expanded="false" aria-controls="pad">＋ 動手計</button>
+          </div>
+          <div id="pad" hidden>
+            <div class="padTools">
+              <button data-pen="blue" aria-pressed="true">藍筆</button>
+              <button data-pen="red" aria-pressed="false">紅筆</button>
+              <button id="undo">退一步</button>
+              <button id="clear">擦乾淨</button>
+            </div>
+            <canvas id="paper" width="1200" height="400" aria-label="用手指或滑鼠畫圖計數"></canvas>
+          </div>
           <div class="answers" id="answers"></div>
-          <div class="feedback" id="feedback"></div>
+          <div class="feedback" id="feedback" role="status"></div>
           <div class="toolbar">
             <button class="tool-btn" id="hintBtn" type="button">
               <span class="tool-icon" aria-hidden="true">?</span>
@@ -987,34 +982,36 @@
             </button>
             <button class="tool-btn primary" id="nextBtn" type="button">
               <span class="tool-icon" aria-hidden="true">→</span>
-              同題型下一題
+              再玩一題
             </button>
             <button class="tool-btn" id="nextTopicBtn" type="button">
               <span class="tool-icon" aria-hidden="true">↪</span>
-              下一個題型
+              下一站
             </button>
           </div>
         </section>
 
-        <section class="overview">
-          <h3>題型總覽（按一下揀題型）</h3>
+        <section class="overview" id="map">
+          <h3>我的車票簿 <span id="starCount"></span></h3>
+          <p id="saveInfo">按車票自由選站。每個難度答啱一題就會亮起一粒星。</p>
           <div class="topic-list" id="topicList"></div>
         </section>
 
-        <section class="source-box">
-          <h3>資料來源與校對</h3>
+        <details class="source-box">
+          <summary>家長參考・題型及資料來源</summary>
           <p>題型按一年級數學課程範圍和小學數學競賽常見能力整理；題目會即時隨機生成，已用程式抽樣檢查答案、選項、圖案和算式說明。</p>
           <ul>
             <li><a href="https://www.thecorestandards.org/Math/Content/1/introduction/" target="_blank" rel="noreferrer">Common Core Grade 1 Mathematics</a>：一年級重點包括 20 以內加減、十位個位、量度、資料、圖形。</li>
             <li><a href="https://www.ixl.com/math/grade-1" target="_blank" rel="noreferrer">IXL First Grade Math</a>：參考一年級技能清單，如數數、比較、加減、時間、圖表、規律、二維圖形。</li>
             <li><a href="https://artofproblemsolving.com/wiki/index.php/Mathematical_Kangaroo" target="_blank" rel="noreferrer">AoPS Math Kangaroo</a>：參考競賽的多選題、三段難度和創意推理方向。</li>
           </ul>
-        </section>
+        </details>
       </article>
 
     </section>
   </main>
 
+  <script src="fox-stories.js?v=1"></script>
   <script>
     const TOPICS = [
       {
@@ -2896,15 +2893,32 @@
     let levelIndex = 0;
     let currentItem = null;
     let soundOn = true;
-    let score = Number(localStorage.getItem("grade1OlympiadScore") || "0");
-    const solved = new Set(JSON.parse(localStorage.getItem("grade1OlympiadSolved") || "[]"));
+    function load(key,fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+      catch { return fallback; }
+    }
+    const solved = new Set(load("grade1OlympiadSolved",[]));
+    const tickets = load("foxTrainTicketsV1",{});
+    const animals = [..."🐰🐼🐯🐨🐧🐶🐱🐸🐵🐥🦁🦊"];
+    const missions = ["逐個點，唔好漏！","試吓先湊十。","搵出邊個多、邊個少。","相鄰兩個數差幾多？","圈出重複嘅一組。","畫一排小人，標出位置。","試吓分組或者配對。","由細到大逐個數。","睇清楚用咩單位。","先睇每個數代表咩。","逐個排除唔可能嘅答案。","固定一樣，再逐個配搭。"];
+    function saveTrip() {
+      try {
+        localStorage.setItem("grade1OlympiadSolved",JSON.stringify([...solved]));
+        localStorage.setItem("grade1OlympiadScore",String(solved.size));
+        localStorage.setItem("foxTrainTicketsV1",JSON.stringify(tickets));
+        localStorage.setItem("foxTrainLast",JSON.stringify([topicIndex,levelIndex]));
+      } catch { document.getElementById('saveInfo').textContent='這次可繼續玩，但瀏覽器未能儲存進度。'; }
+    }
+    const last=load('foxTrainLast',[0,0]);
+    if (TOPICS[last[0]] && LEVEL_NAMES[last[1]]) [topicIndex,levelIndex]=last;
+    const wins=i=>tickets[i]||0;
+    const byId=id=>document.getElementById(id);
+    let hintStep=0,answered=false;
     let audioContext;
 
     const topicTitle = document.getElementById("topicTitle");
     const topicNumber = document.getElementById("topicNumber");
-    const levelLabel = document.getElementById("levelLabel");
-    const skillTag = document.getElementById("skillTag");
-    const methodText = document.getElementById("methodText");
+
     const questionText = document.getElementById("questionText");
     const visualArea = document.getElementById("visualArea");
     const answers = document.getElementById("answers");
@@ -2913,14 +2927,14 @@
     const scoreDots = document.getElementById("scoreDots");
 
     function playTone(type) {
-      if (!soundOn) return;
+      if (!soundOn || !(window.AudioContext || window.webkitAudioContext)) return;
       audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
       const now = audioContext.currentTime;
-      const notes = type === "good" ? [523.25, 659.25, 783.99] : type === "tap" ? [392] : [220, 196];
+      const notes = type === "stamp" ? [523,659,784,1047,1319,1568] : type === "good" ? [523.25, 659.25, 783.99] : type === "tap" ? [392] : [220, 196];
       notes.forEach((freq, index) => {
         const osc = audioContext.createOscillator();
         const gain = audioContext.createGain();
-        osc.type = type === "good" ? "sine" : "triangle";
+        osc.type = ["good","stamp"].includes(type) ? "sine" : "triangle";
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.0001, now + index * 0.08);
         gain.gain.exponentialRampToValueAtTime(0.12, now + index * 0.08 + 0.02);
@@ -3057,6 +3071,15 @@
 
     function renderVisual(source) {
       const items = Array.isArray(source) ? source : VISUALS[source] || [];
+      const counting = topicIndex===0 && levelIndex===0;
+      if(counting) {
+        const colour=itemColour(currentItem.question);
+        visualArea.hidden=false;
+        visualArea.classList.add('diagram-panel');
+        visualArea.style.setProperty('--ball',colour);
+        visualArea.innerHTML=items.map((_,i)=>`<button class="ball" aria-label="第 ${i+1} 粒波" aria-pressed="false"></button>`).join('');
+        return;
+      }
       const hasClock = items.some(value => /^clock:\d{1,2}:\d{2}$/.test(String(value)));
       const shouldShow = topicIndex === 4 || topicIndex === 7 || hasClock;
       visualArea.hidden = !shouldShow;
@@ -3122,47 +3145,191 @@
       `;
     }
 
+    function itemColour(q) {
+      return {紅:'#ec5358',藍:'#2688da',黃:'#f4b921',綠:'#23af79'}[q.match(/[紅藍黃綠]/)[0]];
+    }
+    visualArea.addEventListener('click',e=>{
+      const ball=e.target.closest('.ball');
+      if(!ball)return;
+      const mark=ball.getAttribute('aria-pressed')==='true';
+      ball.setAttribute('aria-pressed',String(!mark));
+      ball.textContent=mark?'':'✓';
+      const count=visualArea.querySelectorAll('[aria-pressed=true]').length;
+      byId('mission').textContent=count?'已點了 '+count+' 粒。再點一下可以取消。':'逐粒波點一下，數數看。';
+      playTone('tap');
+    });
     function renderTopics() {
       topicList.innerHTML = TOPICS.map((topic, index) => `
         <button type="button" class="topic-btn ${index === topicIndex ? "active" : ""}" data-topic="${index}">
-          <span class="badge">${index + 1}</span>
+          <span class="badge ${wins(index)>=3?'collected':''}">${animals[index]}</span>
           <span class="topic-btn-copy">
-            <span class="topic-btn-title">${topic.title}</span>
-            <span class="topic-btn-summary">${topic.summary}</span>
+            <span class="topic-btn-title">${index+1}. ${topic.title}</span>
+            <span class="topic-btn-summary">${wins(index)>=3?'已蓋章':wins(index)+' / 3'}　${LEVEL_NAMES.map((_,i)=>solved.has(index+'-'+i)?'★':'☆').join('')}</span>
           </span>
         </button>
       `).join("");
+      byId('rail').innerHTML=TOPICS.map((t,i)=>`<button data-topic="${i}" aria-label="第 ${i+1} 站 ${t.title}" aria-current="${topicIndex===i}" class="${wins(i)>=3?'earned':''}">${wins(i)>=3?animals[i]:i+1}</button>`).join('');
+      const track=byId('rail');
+      track.scrollLeft=track.querySelector('[aria-current=true]').offsetLeft-track.clientWidth/2;
+      byId('album').textContent='印章 '+TOPICS.filter((_,i)=>wins(i)>=3).length+' / 12';
+      byId('starCount').textContent='★ '+solved.size+' / 60';
     }
-
     function renderScore() {
-      const count = Math.min(score, 12);
-      scoreDots.innerHTML = Array.from({ length: 12 }, (_, index) => (
-        `<span class="score-dot" aria-label="${index < count ? "已完成" : "未完成"}">${index < count ? "★" : "☆"}</span>`
-      )).join("");
+      const n=wins(topicIndex);
+      scoreDots.textContent=n>=3?'已蓋章 ✓':'●'.repeat(n)+'○'.repeat(3-n)+'　'+n+' / 3';
+      document.querySelectorAll(".difficulty button").forEach((button,i)=>{
+        button.classList.toggle('won',solved.has(topicIndex+'-'+i));
+        button.setAttribute('aria-pressed',String(i===levelIndex));
+      });
     }
-
+    const pad=byId('pad'), paper=byId('paper'),ctx=paper.getContext('2d');
+    let strokes=[], pointer=null, pen='blue';
+    function draw(){
+      ctx.clearRect(0,0,paper.width,paper.height);
+      ctx.lineCap=ctx.lineJoin='round';
+      ctx.lineWidth=7;
+      for(const path of strokes){
+        ctx.strokeStyle=path.pen==='blue'?'#19548b':'#d34841';
+        ctx.beginPath();
+        for(const [x,y] of path.points)ctx.lineTo(x,y);
+        ctx.stroke();
+      }
+    }
+    function point(e){
+      const box=paper.getBoundingClientRect();
+      return [(e.clientX-box.left)*paper.width/box.width,(e.clientY-box.top)*paper.height/box.height];
+    }
+    paper.onpointerdown=e=>{
+      if(pointer!==null)return;
+      pointer=e.pointerId;
+      paper.setPointerCapture(pointer);
+      const [x,y]=point(e);
+      strokes.push({pen,points:[[x,y],[x+.1,y]]});
+      draw();
+    };
+    paper.onpointermove=e=>{
+      if(pointer!==e.pointerId || !strokes.length)return;
+      strokes[strokes.length-1].points.push(point(e));
+      draw();
+    };
+    paper.onlostpointercapture=e=>{if(pointer===e.pointerId)pointer=null;};
+    byId('clear').onclick=()=>{strokes=[];draw();};
+    byId('undo').onclick=()=>{strokes.pop();draw();};
+    document.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{
+      pen=b.dataset.pen;
+      document.querySelectorAll('[data-pen]').forEach(p=>p.setAttribute('aria-pressed',String(b===p)));
+    });
+    byId('padToggle').onclick=()=>{
+      pad.hidden=!pad.hidden;
+      byId('padToggle').textContent=pad.hidden?'＋ 動手計':'收起畫板';
+      byId('padToggle').setAttribute('aria-expanded',String(!pad.hidden));
+    };
+    function focusStation(){
+      byId('rail').querySelector('[aria-current=true]').scrollIntoView({block:'nearest',inline:'center'});
+      document.querySelector('.journey').scrollIntoView({block:'start'});
+    }
+    byId('mapBtn').onclick=()=>byId('map').scrollIntoView({block:'start'});
+    byId('rail').onclick=e=>{
+      const b=e.target.closest('[data-topic]');
+      if(b)topicList.querySelector('[data-topic="'+b.dataset.topic+'"]').click();
+    };
+    let storyMode=load('foxStoryMode',true);
+    function changeMode(mode){
+      if(mode===storyMode)return;
+      storyMode=mode;
+      try{localStorage.setItem('foxStoryMode',JSON.stringify(mode));}catch{}
+      renderQuestion();
+    }
+    byId('storyBtn').onclick=()=>changeMode(true);
+    byId('classicBtn').onclick=()=>changeMode(false);
+    visualArea.addEventListener('click',e=>{
+      const stick=e.target.closest('.sticks path');
+      if(stick){
+        stick.setAttribute('aria-pressed',String(stick.getAttribute('aria-pressed')!=='true'));
+        playTone('tap');
+        return;
+      }
+      const tile=e.target.closest('.piece');
+      if(!tile || !currentItem.scene)return;
+      playTone('tap');
+      if(topicIndex===2 && levelIndex>=2){
+        if(tile.textContent==='🐯'){
+          const [red,blue]=visualArea.querySelectorAll('.bag>div');
+          const dest=tile.parentNode===red?blue:red;
+          dest.append(tile);
+          tile.setAttribute('aria-pressed',String(dest===blue));
+          byId('mission').textContent='已轉車 '+blue.querySelectorAll('[aria-pressed=true]').length+' 位。';
+        }
+        return;
+      }
+      if(tile.dataset.note){
+        byId('mission').textContent=tile.dataset.note;
+        return;
+      }
+      if(tile.dataset.pattern){
+        visualArea.querySelectorAll('.piece').forEach(b=>b.classList.toggle('match',b.dataset.pattern===tile.dataset.pattern));
+        return;
+      }
+      const active=tile.getAttribute('aria-pressed')!=='true';
+      tile.setAttribute('aria-pressed',String(active));
+      if(topicIndex===6 && levelIndex>0){
+        const size=Number(currentItem.question.match(/每袋剛好放 (\d+)/)[1]);
+        visualArea.querySelectorAll('[aria-pressed=true]').forEach((fish,i)=>{
+          fish.style.setProperty('--group',['#fcd4ae','#b1ecd3','#c3defe','#ffe58a'][Math.floor(i/size)%4]);
+        });
+      }
+      if(tile.dataset.fill){
+        tile.textContent=active?'🍙':'＋';
+        tile.setAttribute('aria-label',active?'取走飯糰':'放飯糰');
+      }
+    });
+    const make=()=>storyMode?story(topicIndex,levelIndex):createQuestion(topicIndex,levelIndex);
+    visualArea.onkeydown=e=>{
+      if(e.target.matches('.sticks path') && ['Enter',' '].includes(e.key)){
+        e.preventDefault();
+        e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      }
+    };
+    const askBack=['你點樣確定冇數漏？','如果多一個飯糰，答案會點變？','轉車時，兩車總人數會唔會變？','再跳一步，會跳到幾多？','再下一張會係咩？','掉轉方向數，位置會點變？','如果再加一條魚，會唔會多一袋？','如果再砌一個，要多幾根小棒？','如果杯杯果汁平一元，可以慳幾多？','如果每個圖案代表兩倍車票，答案會點變？','邊條線索最有用？','如果加多一頂帽，可以多配幾套？'];
     function renderQuestion() {
+      byId('storyBtn').setAttribute('aria-pressed',String(storyMode));
+      byId('classicBtn').setAttribute('aria-pressed',String(!storyMode));
       const topic = TOPICS[topicIndex];
       const previousKey = currentItem
         ? `${currentItem.question}|${(currentItem.visualItems || []).join("|")}|${currentItem.answer}`
         : "";
-      let nextItem = createQuestion(topicIndex, levelIndex);
+      let nextItem = make();
       for (let attempt = 0; attempt < 12; attempt += 1) {
         const nextKey = `${nextItem.question}|${(nextItem.visualItems || []).join("|")}|${nextItem.answer}`;
         if (nextKey !== previousKey) break;
-        nextItem = createQuestion(topicIndex, levelIndex);
+        nextItem = make();
       }
       currentItem = nextItem;
       const item = currentItem;
       topicTitle.textContent = topic.title;
-      topicNumber.textContent = `第 ${topicIndex + 1} 類`;
-      levelLabel.textContent = LEVEL_NAMES[levelIndex];
-      skillTag.textContent = topic.tag;
-      methodText.textContent = topic.method;
+      topicNumber.textContent = animals[topicIndex]+' 第 '+(topicIndex+1)+' 站';
+      answered=false;
+      hintStep=0;
+      byId('hintBtn').disabled=false;
+      byId('hintBtn').textContent='小提示';
+      byId('mission').textContent=missions[topicIndex];
+      byId('nextBtn').textContent='換一題';
+      if(!pad.hidden)byId('padToggle').click();
+      byId('clear').click();
+      if(window.speechSynthesis)window.speechSynthesis.cancel();
+      saveTrip();
       questionText.textContent = item.question;
+      byId('buddy').textContent=animals[topicIndex];
       questionText.dataset.variant = item.variantKey || "standard";
       questionText.classList.toggle("long", [...item.question].length > 34);
-      renderVisual(item.visualItems || item.visual);
+      visualArea.classList.toggle('scene',!!item.scene);
+      visualArea.dataset.station=topicIndex;
+      if(item.scene){
+        visualArea.hidden=false;
+        visualArea.classList.remove('diagram-panel');
+        visualArea.innerHTML=item.scene;
+        byId('mission').textContent=item.action;
+      } else renderVisual(item.visualItems || item.visual);
       feedback.className = "feedback";
       feedback.textContent = "";
       answers.innerHTML = item.options.map(option => `
@@ -3177,47 +3344,60 @@
 
     function checkAnswer(choice, button) {
       const item = currentItem;
-      const allButtons = answers.querySelectorAll(".answer");
-      allButtons.forEach(btn => {
-        btn.disabled = true;
-        if (btn.dataset.answer === item.answer) btn.classList.add("correct");
-      });
-
-      if (choice === item.answer) {
-        button.classList.add("correct");
-        feedback.className = "feedback show good";
-        feedback.textContent = `答啱！${item.explain}`;
-        const key = `${topicIndex}-${levelIndex}`;
-        if (!solved.has(key)) {
-          solved.add(key);
-          score += 1;
-          localStorage.setItem("grade1OlympiadSolved", JSON.stringify([...solved]));
-          localStorage.setItem("grade1OlympiadScore", String(score));
-          renderScore();
-        }
-        playTone("good");
-      } else {
+      if(answered || button.disabled)return;
+      if(choice!==item.answer){
+        button.disabled=true;
         button.classList.add("wrong");
-        feedback.className = "feedback show try";
-        feedback.textContent = `差少少。${item.hint}`;
-        playTone("bad");
+        feedback.className="feedback show try";
+        feedback.textContent="再試一次！"+(answers.querySelectorAll('.wrong').length===1?(item.action||TOPICS[topicIndex].method):item.hint);
+        feedback.scrollIntoView({block:'nearest'});
+        playTone('bad');
+        return;
       }
+      answered=true;
+      if(item.reveal){
+        const cover=visualArea.querySelector('.cloth');
+        cover.textContent=item.reveal.fruit.repeat(item.reveal.count);
+        cover.className='uncovered';
+      }
+      button.classList.add("correct");
+      answers.querySelectorAll('.answer').forEach(btn=>btn.disabled=true);
+      const key=topicIndex+'-'+levelIndex;
+      const fresh=!solved.has(key);
+      solved.add(key);
+      tickets[topicIndex]=wins(topicIndex)+1;
+      const stamp=wins(topicIndex)===3;
+      saveTrip();
+      renderTopics();
+      renderScore();
+      feedback.className="feedback show good";
+      const all=TOPICS.every((_,i)=>wins(i)>=3);
+      const cheer=stamp?(all?'集齊 12 個印章！你係狐狸號小站長！':'得到第 '+(topicIndex+1)+' 站印章！'):fresh?'答啱！獲得一粒新星！':'答啱！做得好！';
+      feedback.innerHTML=(stamp?'<span class="stamp">'+animals[topicIndex]+'</span>':'')+'<b>'+cheer+'</b><br>'+escapeHtml(item.explain);
+      if(storyMode) feedback.innerHTML+='<div class="think">再諗諗　'+(topicIndex===6 && levelIndex===0?'你仲諗到咩同類嘅物件？':askBack[topicIndex])+'</div>';
+      byId('nextBtn').textContent='再玩一題';
+      feedback.scrollIntoView({block:'nearest'});
+      byId('hintBtn').disabled=true;
+      playTone(stamp?'stamp':'good');
     }
 
     function nextQuestion() {
       playTone("tap");
       renderQuestion();
+      focusStation();
     }
 
     function nextTopic() {
       playTone("tap");
       topicIndex = (topicIndex + 1) % TOPICS.length;
       renderQuestion();
+      focusStation();
     }
 
     function speakQuestion() {
       const item = currentItem;
-      const text = `${item.question}。答案選項：${item.options.join("，")}。`;
+      const words={'🍒':'車厘子','🍓':'士多啤梨','🍎':'蘋果','🥕':'紅蘿蔔','🚗':'汽車','🚲':'單車','🚂':'火車','🎻':'小提琴','🎺':'小號','🥁':'鼓','🍉':'西瓜','🐟':'魚','🦐':'蝦','🦀':'蟹','🐚':'貝殼','🎩':'高帽','🧢':'鴨舌帽','👒':'草帽','🎓':'四方帽','👕':'短袖衫','👚':'上衣','🦺':'背心','🥼':'白袍'};
+      const text = Array.from(`${item.question}。答案選項：${item.options.join("，")}。`,c=>words[c]||c).join('');
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
@@ -3240,7 +3420,7 @@
       topicIndex = Number(button.dataset.topic);
       playTone("tap");
       renderQuestion();
-      document.querySelector(".question-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      focusStation();
     });
 
     document.querySelector(".difficulty").addEventListener("click", event => {
@@ -3253,13 +3433,22 @@
 
     document.getElementById("hintBtn").addEventListener("click", () => {
       const item = currentItem;
-      if (levelIndex >= 3) {
-        feedback.className = "feedback show try advanced";
-        feedback.innerHTML = buildAdvancedHint(item, TOPICS[topicIndex]);
+      hintStep++;
+      feedback.className="feedback show try";
+      if(hintStep===1) {
+        feedback.textContent=item.scene?item.hint:TOPICS[topicIndex].method;
+        byId('hintBtn').textContent=item.scene?'睇解法':'多個提示';
+      } else if(hintStep===2 && !item.scene) {
+        feedback.textContent=item.hint;
+        byId('hintBtn').textContent='睇解法';
       } else {
-        feedback.className = "feedback show try";
-        feedback.textContent = item.hint;
+        if(levelIndex>=3 && !item.scene){
+          feedback.classList.add('advanced');
+          feedback.innerHTML=buildAdvancedHint(item,TOPICS[topicIndex]);
+        } else feedback.textContent=item.explain;
+        byId('hintBtn').disabled=true;
       }
+      feedback.scrollIntoView({block:"nearest"});
       playTone("tap");
     });
 
@@ -3308,8 +3497,9 @@
     }
 
     window.grade1OlympiadData = { TOPICS, VISUALS, createQuestion, validateData };
-    validateData();
     renderQuestion();
+    const rail=byId("rail");
+    rail.scrollLeft=rail.querySelector("[aria-current=true]").offsetLeft-rail.clientWidth/2;
   </script>
 </body>
 </html>
